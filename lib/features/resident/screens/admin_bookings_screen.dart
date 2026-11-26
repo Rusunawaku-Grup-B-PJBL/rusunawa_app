@@ -34,7 +34,9 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
 
   Future<void> _refresh() async {
     final request = widget.repository.fetchAdminBookings();
-    setState(() => _bookings = request);
+    setState(() {
+      _bookings = request;
+    });
     await request;
   }
 
