@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/view_model_support.dart';
 import '../housing_repository.dart';
 import '../models/room.dart';
 import '../utils/formatters.dart';
+import '../viewmodels/booking_view_model.dart';
 
 const _maximumProofSize = 4 * 1024 * 1024;
 
@@ -27,21 +28,33 @@ class BookingScreen extends StatefulWidget {
 
 class _BookingScreenState extends State<BookingScreen> {
   final _formKey = GlobalKey<FormState>();
-  late Future<Room> _room;
+  late final BookingViewModel _viewModel;
   DateTime _startDate = DateUtils.dateOnly(DateTime.now());
   int _durationMonths = 1;
   int _occupants = 1;
   PlatformFile? _proof;
   Uint8List? _proofBytes;
-  bool _submitting = false;
-  String? _errorMessage;
-  String? _startDateError;
-  String? _proofError;
+  String? _pickError; // validasi lokal pemilihan file
+
+  // Getter agar _bookingForm di bawah tidak perlu diubah.
+  bool get _submitting => _viewModel.submitting;
+  String? get _errorMessage => _viewModel.errorMessage;
+  String? get _startDateError => _viewModel.startDateError;
+  String? get _proofError => _pickError ?? _viewModel.proofError;
 
   @override
   void initState() {
     super.initState();
-    _room = widget.repository.fetchRoom(widget.roomId);
+    _viewModel = BookingViewModel(
+      housing: widget.repository,
+      bookings: widget.repository,
+    )..loadRoom(widget.roomId);
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
   }
 
   Future<void> _selectDate() async {
@@ -56,10 +69,8 @@ class _BookingScreenState extends State<BookingScreen> {
       confirmText: 'Pilih',
     );
     if (selected != null && mounted) {
-      setState(() {
-        _startDate = selected;
-        _startDateError = null;
-      });
+      setState(() => _startDate = selected);
+      _viewModel.clearStartDateError();
     }
   }
 
@@ -76,7 +87,7 @@ class _BookingScreenState extends State<BookingScreen> {
         setState(() {
           _proof = null;
           _proofBytes = null;
-          _proofError = 'Pilih file JPG, PNG, atau PDF.';
+          _pickError = 'Pilih file JPG, PNG, atau PDF.';
         });
         return;
       }
@@ -86,7 +97,7 @@ class _BookingScreenState extends State<BookingScreen> {
         setState(() {
           _proof = null;
           _proofBytes = null;
-          _proofError = 'Ukuran file tidak dapat diperiksa. Pilih file lain.';
+          _pickError = 'Ukuran file tidak dapat diperiksa. Pilih file lain.';
         });
         return;
       }
@@ -94,7 +105,7 @@ class _BookingScreenState extends State<BookingScreen> {
         setState(() {
           _proof = null;
           _proofBytes = null;
-          _proofError = 'Ukuran file maksimal 4 MB.';
+          _pickError = 'Ukuran file maksimal 4 MB.';
         });
         return;
       }
@@ -104,7 +115,7 @@ class _BookingScreenState extends State<BookingScreen> {
         setState(() {
           _proof = null;
           _proofBytes = null;
-          _proofError = 'Ukuran file maksimal 4 MB.';
+          _pickError = 'Ukuran file maksimal 4 MB.';
         });
         return;
       }
@@ -112,13 +123,13 @@ class _BookingScreenState extends State<BookingScreen> {
       setState(() {
         _proof = file;
         _proofBytes = bytes;
-        _proofError = null;
-        _errorMessage = null;
+        _pickError = null;
       });
+      _viewModel.clearErrors();
     } on PlatformException catch (error) {
       if (!mounted) return;
       setState(() {
-        _proofError = error.message ?? 'File tidak dapat dipilih.';
+        _pickError = error.message ?? 'File tidak dapat dipilih.';
       });
     }
   }
@@ -126,46 +137,25 @@ class _BookingScreenState extends State<BookingScreen> {
   Future<void> _submit(Room room) async {
     if (!_formKey.currentState!.validate()) return;
     if (_proof == null) {
-      setState(() => _proofError = 'Bukti pembayaran wajib dilampirkan.');
+      setState(() => _pickError = 'Bukti pembayaran wajib dilampirkan.');
       return;
     }
     if (_proofBytes == null) {
-      setState(() => _proofError = 'File tidak dapat dibaca. Pilih file lain.');
+      setState(() => _pickError = 'File tidak dapat dibaca. Pilih file lain.');
       return;
     }
+    setState(() => _pickError = null);
 
-    setState(() {
-      _submitting = true;
-      _errorMessage = null;
-      _proofError = null;
-    });
-
-    try {
-      final receipt = await widget.repository.createBooking(
-        roomId: room.id,
-        startDate: _startDate,
-        durationMonths: _durationMonths,
-        occupants: _occupants,
-        proofFileName: _proof!.name,
-        proofBytes: _proofBytes!,
-      );
-      if (mounted) {
-        context.go('/booking-sukses', extra: receipt);
-      }
-    } on ApiException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = error.message;
-        _proofError = error.firstErrorFor('payment_proof');
-        _startDateError = error.firstErrorFor('start_date');
-      });
-    } on PlatformException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = error.message ?? 'Bukti pembayaran gagal dibaca.';
-      });
-    } finally {
-      if (mounted) setState(() => _submitting = false);
+    final receipt = await _viewModel.submit(
+      roomId: room.id,
+      startDate: _startDate,
+      durationMonths: _durationMonths,
+      occupants: _occupants,
+      proofFileName: _proof!.name,
+      proofBytes: _proofBytes!,
+    );
+    if (receipt != null && mounted) {
+      context.go('/booking-sukses', extra: receipt);
     }
   }
 
@@ -173,23 +163,20 @@ class _BookingScreenState extends State<BookingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Formulir booking')),
-      body: FutureBuilder<Room>(
-        future: _room,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          if (_viewModel.roomStatus == LoadStatus.error) {
             return _BookingLoadError(
-              message: snapshot.error is ApiException
-                  ? (snapshot.error! as ApiException).message
-                  : 'Informasi kamar belum dapat dimuat.',
-              onRetry: () => setState(
-                () => _room = widget.repository.fetchRoom(widget.roomId),
-              ),
+              message:
+                  _viewModel.roomError ?? 'Informasi kamar belum dapat dimuat.',
+              onRetry: () => _viewModel.loadRoom(widget.roomId),
             );
           }
-          if (!snapshot.hasData) {
+          final room = _viewModel.room;
+          if (room == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          final room = snapshot.data!;
           _occupants = _occupants.clamp(1, room.capacity).toInt();
           return _bookingForm(room);
         },
