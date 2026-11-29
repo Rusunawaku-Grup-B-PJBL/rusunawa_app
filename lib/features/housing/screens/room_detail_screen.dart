@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/view_model_support.dart';
 import '../housing_repository.dart';
 import '../models/room.dart';
 import '../utils/formatters.dart';
+import '../viewmodels/room_detail_view_model.dart';
 import '../widgets/availability_badge.dart';
 
 class RoomDetailScreen extends StatefulWidget {
@@ -23,16 +24,18 @@ class RoomDetailScreen extends StatefulWidget {
 }
 
 class _RoomDetailScreenState extends State<RoomDetailScreen> {
-  late Future<Room> _room;
+  late final RoomDetailViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _room = widget.repository.fetchRoom(widget.roomId);
+    _viewModel = RoomDetailViewModel(widget.repository, widget.roomId)..load();
   }
 
-  void _reload() {
-    setState(() => _room = widget.repository.fetchRoom(widget.roomId));
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
   }
 
   @override
@@ -40,21 +43,21 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
     return Scaffold(
       backgroundColor: AppTheme.canvas,
       appBar: AppBar(title: const Text('Detail kamar')),
-      body: FutureBuilder<Room>(
-        future: _room,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          if (_viewModel.status == LoadStatus.error) {
             return _DetailError(
-              message: snapshot.error is ApiException
-                  ? (snapshot.error! as ApiException).message
-                  : 'Detail kamar belum dapat dimuat.',
-              onRetry: _reload,
+              message:
+                  _viewModel.errorMessage ?? 'Detail kamar belum dapat dimuat.',
+              onRetry: _viewModel.load,
             );
           }
-          if (!snapshot.hasData) {
+          final room = _viewModel.room;
+          if (room == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          return _RoomDetails(room: snapshot.data!);
+          return _RoomDetails(room: room);
         },
       ),
     );
