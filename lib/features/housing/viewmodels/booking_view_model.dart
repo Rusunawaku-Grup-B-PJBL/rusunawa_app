@@ -11,10 +11,9 @@ import '../models/room.dart';
 
 class BookingViewModel extends ChangeNotifier with SafeNotifier {
   BookingViewModel({
-    required HousingRepository housing,
-    required BookingRepository bookings,
-  })  : _housing = housing,
-        _bookings = bookings;
+    required this._housing,
+    required this._bookings,
+  });
 
   final HousingRepository _housing;
   final BookingRepository _bookings;
