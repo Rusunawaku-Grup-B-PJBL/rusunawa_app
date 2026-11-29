@@ -282,13 +282,17 @@ class _HousingHomeScreenState extends State<HousingHomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    Text(
-                      'Kamar tersedia',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppTheme.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        letterSpacing: -0.2,
+                    Flexible(
+                      child: Text(
+                        'Kamar tersedia',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppTheme.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -650,12 +654,16 @@ class _AnnouncementCard extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Text(
-                      'Pengumuman',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppTheme.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                    Flexible(
+                      child: Text(
+                        'Pengumuman',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: AppTheme.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
                     if (hasUnread) ...[
@@ -1201,12 +1209,16 @@ class _RoomsTabState extends State<_RoomsTab> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Menampilkan ${filtered.length} dari ${widget.rooms.length} kamar',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.secondary,
+            Flexible(
+              child: Text(
+                'Menampilkan ${filtered.length} dari ${widget.rooms.length} kamar',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.secondary,
+                ),
               ),
             ),
             if (_selectedFilter != 'Semua' || _searchQuery.isNotEmpty)
@@ -1218,12 +1230,15 @@ class _RoomsTabState extends State<_RoomsTab> {
                     _searchController.clear();
                   });
                 },
-                child: const Text(
-                  'Reset filter',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.darkOrange,
+                child: const Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: Text(
+                    'Reset filter',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.darkOrange,
+                    ),
                   ),
                 ),
               ),
