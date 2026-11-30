@@ -5,11 +5,10 @@ import 'api_exception.dart';
 
 class DioClient {
   DioClient({
-    required TokenStorage tokenStorage,
+    required this._tokenStorage,
     required String baseUrl,
     Dio? dio,
-  }) : _tokenStorage = tokenStorage,
-       _dio = dio ?? Dio() {
+  }) : _dio = dio ?? Dio() {
     _dio.options
       ..baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '')
       ..connectTimeout = const Duration(seconds: 8)
