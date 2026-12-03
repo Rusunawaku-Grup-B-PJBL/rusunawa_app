@@ -18,19 +18,19 @@ Hipotesis ditulis sebelum bertanya ke AI dan sebelum fix diterapkan.
 - **Pelajaran:** Jika data tidak tampil padahal API berstatus 200, cek dulu apakah nama kunci yang dibaca aplikasi sama dengan yang dikirim API sebelum menyalahkan backend.
 - **Bukti:** before: docs/img/bug1-before.png, isolasi: docs/img/bug1-isolasi.png, after: docs/img/bug1-after.png, after (filter Semua): docs/img/bug1-after-semua.png
 
-## Bug 2: [judul singkat]
-- **Lapisan:**
-- **Jenis:**
-- **Masalah (gejala):**
-- **Langkah reproduksi:**
-- **Investigasi (bukti isolasi lapisan):**
-- **Hipotesis (ditulis sebelum bertanya ke AI):**
+## Bug 2: Daftar kamar gagal dimuat dengan pesan relasi tidak ditemukan
+- **Lapisan:** backend/API (Laravel, RoomController)
+- **Jenis:** simulasi (bug sengaja dibuat di repo backend rusunawa_api, commit dddbf4e "test: introduce simulated bug in RoomController eager-load relation")
+- **Masalah (gejala):** Beranda dan daftar kamar tidak memuat data. Layar menampilkan "Call to undefined relationship [fasilitas] on model [App\Models\Room]" dengan tombol Coba lagi.
+- **Langkah reproduksi:** Jalankan backend (php artisan serve) dan aplikasi Flutter, login, lalu buka Beranda atau tab Pilih kamar.
+- **Investigasi (bukti isolasi lapisan):** Network tab: request GET /api/rooms mengembalikan status 500 dan isi respons memuat pesan error tentang relasi fasilitas (docs/img/bug2-isolasi-network.png). Log backend storage/logs/laravel.log memuat RelationNotFoundException dengan model Room dan relasi fasilitas (docs/img/bug2-isolasi-log.png). Jadi error berasal dari backend, bukan dari parsing di aplikasi.
+- **Hipotesis (ditulis sebelum bertanya ke AI):** Saya menduga masalahnya di RoomController@index (backend), bukan di aplikasi. Alasannya, pesan error dan log sama-sama menyebut relasi fasilitas tidak terdefinisi pada model Room, dan error muncul sebagai respons dari API. Kemungkinan query index() memanggil eager loading dengan nama relasi yang salah, sedangkan relasi di model memakai nama lain (misalnya facilities seperti pada show()). Catatan kejujuran: draf hipotesis ini dirumuskan dengan bantuan asisten AI berdasarkan bukti Network tab dan log, sebelum meminta analisis kode dan solusi. Bug 2 adalah bug simulasi yang sengaja dibuat.
 - **Hasil verifikasi AI (konfirmasi/bantah dan bukti):**
 - **Root cause:**
 - **Solusi:**
 - **Commit fix:**
 - **Pelajaran:**
-- **Bukti:** before: `docs/img/bug2-before.png`, after: `docs/img/bug2-after.png`
+- **Bukti:** before: docs/img/bug2-before.png, isolasi: docs/img/bug2-isolasi-network.png dan docs/img/bug2-isolasi-log.png, after: docs/img/bug2-after.png
 
 ## Bug 3: [judul singkat]
 - **Lapisan:**
