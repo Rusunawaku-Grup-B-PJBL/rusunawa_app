@@ -52,7 +52,7 @@ class Room {
       name: rawName is String && rawName.trim().isNotEmpty
           ? rawName
           : 'Kamar ${rawCode is String ? rawCode : ''}',
-      floor: _asInt(json['lantai']),
+      floor: _asInt(json['floor']),
       gender: rawGender is String ? rawGender : '',
       genderLabel: rawGenderLabel is String ? rawGenderLabel : '',
       capacity: _asInt(json['capacity']),
