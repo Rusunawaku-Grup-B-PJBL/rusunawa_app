@@ -99,3 +99,7 @@ php artisan migrate
 flutter analyze
 flutter test
 ```
+
+## Debugging
+
+Panduan cepat mencari lapisan bug: [Debugging cheatsheet](docs/debugging_cheatsheet.md). Riwayat bug yang sudah diperbaiki ada di [debugging log](docs/debugging_log.md).
