@@ -39,9 +39,9 @@ Hipotesis ditulis sebelum bertanya ke AI dan sebelum fix diterapkan.
 - **Langkah reproduksi:** Jalankan backend (php artisan serve) dan aplikasi Flutter, login, buka tab Pilih kamar, lalu pilih B-202 dan lihat kartu Deposit kamar di layar Detail kamar.
 - **Investigasi (bukti isolasi lapisan):** Network tab: GET /api/rooms berstatus 200 tanpa error (docs/img/bug3-isolasi-network.png), jadi request ke backend berhasil. Pengecekan langsung ke database lewat php artisan tinker menunjukkan deposit B-202 bernilai 750 di tabel rooms, sementara kamar lain bernilai 450000 sampai 600000 (docs/img/bug3-isolasi-db.png). RoomResource meneruskan kolom deposit tanpa transformasi dan Room.fromJson membaca json["deposit"] apa adanya, sehingga angka yang salah sudah ada di database sebelum sampai ke API dan aplikasi.
 - **Hipotesis (ditulis sebelum bertanya ke AI):** Saya menduga masalahnya ada di data tabel rooms (database), bukan di aplikasi dan bukan di logika backend. Alasannya, API berstatus sukses tanpa error, tampilan di layar sama dengan nilai di database, dan cek langsung ke database menunjukkan deposit B-202 sudah salah. Kemungkinan nilai deposit kamar B-202 terubah atau salah isi di tabel rooms, misalnya lewat migrasi atau seeder yang salah. Catatan kejujuran: draf hipotesis ini dirumuskan dengan bantuan asisten AI berdasarkan bukti Network tab dan database, sebelum meminta analisis kode dan solusi. Bug 3 adalah bug simulasi yang sengaja dibuat.
-- **Hasil verifikasi AI (konfirmasi/bantah dan bukti):**
-- **Root cause:**
-- **Solusi:**
-- **Commit fix:**
-- **Pelajaran:**
+- **Hasil verifikasi AI (konfirmasi/bantah dan bukti):** AI mengonfirmasi hipotesis. Bukti: seeder RoomSeeder menulis deposit B-202 sebesar 750000, sedangkan migrasi 2026_12_03_000001_simulate_wrong_room_deposit mengubahnya menjadi 750 pada up(). Jadi seeder benar dan data di database yang salah. Setelah migrasi fix mengembalikan nilai ke 750000, tinker menampilkan 750000 dan layar Detail kamar menampilkan Rp750.000 (docs/img/bug3-after.png).
+- **Root cause:** Nilai kolom deposit kamar B-202 di tabel rooms terubah menjadi 750 oleh migrasi data yang salah. API dan aplikasi hanya meneruskan nilai itu tanpa transformasi, sehingga layar menampilkan angka yang keliru.
+- **Solusi:** Menambah migrasi baru 2026_12_03_000002_fix_room_b202_deposit yang mengembalikan deposit B-202 ke 750000. Migrasi bug tidak diedit karena sudah pernah dijalankan.
+- **Commit fix:** `234cb61` (repo backend rusunawa_api)
+- **Pelajaran:** Jika API berstatus 200 tetapi angkanya keliru, cek langsung isi database sebelum menyalahkan aplikasi atau logika backend. Perubahan data yang sudah berjalan diperbaiki dengan migrasi baru, bukan dengan mengedit migrasi lama.
 - **Bukti:** before: docs/img/bug3-before.png, isolasi: docs/img/bug3-isolasi-network.png dan docs/img/bug3-isolasi-db.png, after: docs/img/bug3-after.png
