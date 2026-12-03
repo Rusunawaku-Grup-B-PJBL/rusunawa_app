@@ -32,16 +32,16 @@ Hipotesis ditulis sebelum bertanya ke AI dan sebelum fix diterapkan.
 - **Pelajaran:** Pesan error dan log sudah menyebut nama relasi dan model yang bermasalah, jadi isolasi lapisan lewat Network tab dan log backend langsung menunjuk lokasi bug. Nama relasi di eager loading harus sama persis dengan nama method di model; kesalahan nama baru muncul saat runtime.
 - **Bukti:** before: docs/img/bug2-before.png, isolasi: docs/img/bug2-isolasi-network.png dan docs/img/bug2-isolasi-log.png, after: docs/img/bug2-after.png
 
-## Bug 3: [judul singkat]
-- **Lapisan:**
-- **Jenis:**
-- **Masalah (gejala):**
-- **Langkah reproduksi:**
-- **Investigasi (bukti isolasi lapisan):**
-- **Hipotesis (ditulis sebelum bertanya ke AI):**
+## Bug 3: Deposit kamar B-202 tampil jauh lebih kecil dari seharusnya
+- **Lapisan:** database (data tabel rooms, diakses lewat Laravel)
+- **Jenis:** simulasi (bug sengaja dibuat di repo backend rusunawa_api lewat migrasi data, commit cf69590 "test: introduce simulated bug in rooms deposit data")
+- **Masalah (gejala):** Di layar Detail kamar B-202, deposit tampil Rp750, jauh lebih kecil dari kamar lain yang bernilai ratusan ribu rupiah. Tidak ada pesan error di aplikasi (docs/img/bug3-before.png).
+- **Langkah reproduksi:** Jalankan backend (php artisan serve) dan aplikasi Flutter, login, buka tab Pilih kamar, lalu pilih B-202 dan lihat kartu Deposit kamar di layar Detail kamar.
+- **Investigasi (bukti isolasi lapisan):** Network tab: GET /api/rooms berstatus 200 tanpa error (docs/img/bug3-isolasi-network.png), jadi request ke backend berhasil. Pengecekan langsung ke database lewat php artisan tinker menunjukkan deposit B-202 bernilai 750 di tabel rooms, sementara kamar lain bernilai 450000 sampai 600000 (docs/img/bug3-isolasi-db.png). RoomResource meneruskan kolom deposit tanpa transformasi dan Room.fromJson membaca json["deposit"] apa adanya, sehingga angka yang salah sudah ada di database sebelum sampai ke API dan aplikasi.
+- **Hipotesis (ditulis sebelum bertanya ke AI):** Saya menduga masalahnya ada di data tabel rooms (database), bukan di aplikasi dan bukan di logika backend. Alasannya, API berstatus sukses tanpa error, tampilan di layar sama dengan nilai di database, dan cek langsung ke database menunjukkan deposit B-202 sudah salah. Kemungkinan nilai deposit kamar B-202 terubah atau salah isi di tabel rooms, misalnya lewat migrasi atau seeder yang salah. Catatan kejujuran: draf hipotesis ini dirumuskan dengan bantuan asisten AI berdasarkan bukti Network tab dan database, sebelum meminta analisis kode dan solusi. Bug 3 adalah bug simulasi yang sengaja dibuat.
 - **Hasil verifikasi AI (konfirmasi/bantah dan bukti):**
 - **Root cause:**
 - **Solusi:**
 - **Commit fix:**
 - **Pelajaran:**
-- **Bukti:** before: `docs/img/bug3-before.png`, after: `docs/img/bug3-after.png`
+- **Bukti:** before: docs/img/bug3-before.png, isolasi: docs/img/bug3-isolasi-network.png dan docs/img/bug3-isolasi-db.png, after: docs/img/bug3-after.png
