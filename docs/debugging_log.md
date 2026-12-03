@@ -25,11 +25,11 @@ Hipotesis ditulis sebelum bertanya ke AI dan sebelum fix diterapkan.
 - **Langkah reproduksi:** Jalankan backend (php artisan serve) dan aplikasi Flutter, login, lalu buka Beranda atau tab Pilih kamar.
 - **Investigasi (bukti isolasi lapisan):** Network tab: request GET /api/rooms mengembalikan status 500 dan isi respons memuat pesan error tentang relasi fasilitas (docs/img/bug2-isolasi-network.png). Log backend storage/logs/laravel.log memuat RelationNotFoundException dengan model Room dan relasi fasilitas (docs/img/bug2-isolasi-log.png). Jadi error berasal dari backend, bukan dari parsing di aplikasi.
 - **Hipotesis (ditulis sebelum bertanya ke AI):** Saya menduga masalahnya di RoomController@index (backend), bukan di aplikasi. Alasannya, pesan error dan log sama-sama menyebut relasi fasilitas tidak terdefinisi pada model Room, dan error muncul sebagai respons dari API. Kemungkinan query index() memanggil eager loading dengan nama relasi yang salah, sedangkan relasi di model memakai nama lain (misalnya facilities seperti pada show()). Catatan kejujuran: draf hipotesis ini dirumuskan dengan bantuan asisten AI berdasarkan bukti Network tab dan log, sebelum meminta analisis kode dan solusi. Bug 2 adalah bug simulasi yang sengaja dibuat.
-- **Hasil verifikasi AI (konfirmasi/bantah dan bukti):**
-- **Root cause:**
-- **Solusi:**
-- **Commit fix:**
-- **Pelajaran:**
+- **Hasil verifikasi AI (konfirmasi/bantah dan bukti):** AI mengonfirmasi hipotesis. Bukti: pemeriksaan model Room dengan Select-String pada pola "function " menunjukkan model hanya mendefinisikan relasi facilities() (BelongsToMany), bookings(), dan damageReports(), tanpa fasilitas(). RoomController@index memanggil with('fasilitas'), nama relasi yang tidak ada. Setelah with('fasilitas') dihapus dari index(), Beranda memuat data dan tab Pilih kamar menampilkan kamar (docs/img/bug2-after.png).
+- **Root cause:** Pada RoomController@index, query memakai eager loading with('fasilitas'). Relasi fasilitas tidak didefinisikan di model Room (yang ada facilities), sehingga Laravel melempar RelationNotFoundException dan API mengembalikan status 500.
+- **Solusi:** Menghapus with('fasilitas') dari query index() sehingga kembali ke bentuk asli: Room::query()->orderBy('code')->get(). Perubahan hanya satu baris di RoomController.php.
+- **Commit fix:** `46e53bb` (repo backend rusunawa_api)
+- **Pelajaran:** Pesan error dan log sudah menyebut nama relasi dan model yang bermasalah, jadi isolasi lapisan lewat Network tab dan log backend langsung menunjuk lokasi bug. Nama relasi di eager loading harus sama persis dengan nama method di model; kesalahan nama baru muncul saat runtime.
 - **Bukti:** before: docs/img/bug2-before.png, isolasi: docs/img/bug2-isolasi-network.png dan docs/img/bug2-isolasi-log.png, after: docs/img/bug2-after.png
 
 ## Bug 3: [judul singkat]
