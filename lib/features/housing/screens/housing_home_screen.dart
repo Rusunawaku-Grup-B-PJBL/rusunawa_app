@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/models/app_user.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/view_model_support.dart';
 import '../models/announcement.dart';
 import '../models/room.dart';
+import '../viewmodels/home_view_model.dart';
 import '../widgets/room_card.dart';
 import '../widgets/section_title.dart';
 import '../../resident/resident_repository.dart';
@@ -27,34 +28,22 @@ class HousingHomeScreen extends StatefulWidget {
 }
 
 class _HousingHomeScreenState extends State<HousingHomeScreen> {
-  late Future<_HomeData> _homeData;
+  late final HomeViewModel _viewModel;
   int _selectedTab = 0;
 
   @override
   void initState() {
     super.initState();
-    _homeData = _load();
+    _viewModel = HomeViewModel(widget.repository)..load();
   }
 
-  Future<_HomeData> _load() async {
-    final results = await Future.wait([
-      widget.repository.fetchRooms(),
-      widget.repository.fetchAnnouncements(),
-    ]);
-    return _HomeData(
-      rooms: results[0] as List<Room>,
-      announcements: results[1] as List<Announcement>,
-    );
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
   }
 
-  Future<void> _refresh() async {
-    final future = _load();
-    setState(() {
-      _homeData = future;
-    });
-    await future;
-  }
-
+  Future<void> _refresh() => _viewModel.refresh();
   Future<void> _openAnnouncements() async {
     await context.push('/pengumuman');
     if (mounted) await _refresh();
@@ -95,14 +84,10 @@ class _HousingHomeScreenState extends State<HousingHomeScreen> {
         ),
         actions: [
           if (_selectedTab == 0)
-            FutureBuilder<_HomeData>(
-              future: _homeData,
-              builder: (context, snapshot) {
-                final unreadCount =
-                    snapshot.data?.announcements
-                        .where((a) => !a.isRead)
-                        .length ??
-                    0;
+            ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) {
+                final unreadCount = _viewModel.unreadAnnouncements.length;
                 return IconButton(
                   tooltip: 'Pengumuman',
                   onPressed: _openAnnouncements,
@@ -161,21 +146,19 @@ class _HousingHomeScreenState extends State<HousingHomeScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<_HomeData>(
-        future: _homeData,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          if (_viewModel.status == LoadStatus.error) {
             return _LoadError(
-              message: _errorMessage(snapshot.error),
-              onRetry: _refresh,
+              message: _viewModel.errorMessage ?? 'Data belum dapat dimuat.',
+              onRetry: _viewModel.load,
             );
           }
-          if (!snapshot.hasData) {
+          if (_viewModel.status == LoadStatus.loading) {
             return const Center(child: CircularProgressIndicator());
           }
-
-          final data = snapshot.data!;
-          return _tabContent(data);
+          return _tabContent(_viewModel);
         },
       ),
       bottomNavigationBar: Container(
@@ -223,7 +206,7 @@ class _HousingHomeScreenState extends State<HousingHomeScreen> {
     );
   }
 
-  Widget _tabContent(_HomeData data) {
+  Widget _tabContent(HomeViewModel data) {
     if (_selectedTab == 0 && widget.user.role == 'admin') {
       return AdminDashboardScreen(
         name: widget.user.name,
@@ -248,7 +231,7 @@ class _HousingHomeScreenState extends State<HousingHomeScreen> {
     return _homeTab(data);
   }
 
-  Widget _homeTab(_HomeData data) {
+  Widget _homeTab(HomeViewModel data) {
     final unreadAnnouncements = data.announcements
         .where((announcement) => !announcement.isRead)
         .toList();
@@ -282,13 +265,17 @@ class _HousingHomeScreenState extends State<HousingHomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    Text(
-                      'Kamar tersedia',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppTheme.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        letterSpacing: -0.2,
+                    Flexible(
+                      child: Text(
+                        'Kamar tersedia',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppTheme.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -335,20 +322,8 @@ class _HousingHomeScreenState extends State<HousingHomeScreen> {
       ),
     );
   }
-
-  String _errorMessage(Object? error) {
-    return error is ApiException
-        ? error.message
-        : 'Data belum dapat dimuat. Periksa koneksi lalu coba lagi.';
-  }
 }
 
-class _HomeData {
-  const _HomeData({required this.rooms, required this.announcements});
-
-  final List<Room> rooms;
-  final List<Announcement> announcements;
-}
 
 class _WelcomeHeader extends StatelessWidget {
   const _WelcomeHeader({
@@ -650,12 +625,16 @@ class _AnnouncementCard extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Text(
-                      'Pengumuman',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppTheme.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                    Flexible(
+                      child: Text(
+                        'Pengumuman',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: AppTheme.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
                     if (hasUnread) ...[
@@ -1201,12 +1180,16 @@ class _RoomsTabState extends State<_RoomsTab> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Menampilkan ${filtered.length} dari ${widget.rooms.length} kamar',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.secondary,
+            Flexible(
+              child: Text(
+                'Menampilkan ${filtered.length} dari ${widget.rooms.length} kamar',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.secondary,
+                ),
               ),
             ),
             if (_selectedFilter != 'Semua' || _searchQuery.isNotEmpty)
@@ -1218,12 +1201,15 @@ class _RoomsTabState extends State<_RoomsTab> {
                     _searchController.clear();
                   });
                 },
-                child: const Text(
-                  'Reset filter',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.darkOrange,
+                child: const Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: Text(
+                    'Reset filter',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.darkOrange,
+                    ),
                   ),
                 ),
               ),

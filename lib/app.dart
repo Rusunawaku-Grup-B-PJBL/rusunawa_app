@@ -1,3 +1,5 @@
+import 'package:device_frame/device_frame.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +25,13 @@ import 'features/resident/screens/damage_reports_screen.dart';
 import 'features/resident/screens/handover_screen.dart';
 import 'features/resident/screens/profile_screen.dart';
 import 'features/resident/screens/support_chat_screen.dart';
+
+/// Bingkai HP hanya tampil di Chrome saat jendela lebar.
+/// Matikan dengan: flutter run -d chrome --dart-define=DEVICE_FRAME=false
+const bool _showDeviceFrame = bool.fromEnvironment(
+  'DEVICE_FRAME',
+  defaultValue: true,
+);
 
 class RusunawaApp extends StatefulWidget {
   const RusunawaApp({super.key, required this.session, required this.housing});
@@ -205,15 +214,32 @@ class _RusunawaAppState extends State<RusunawaApp> {
       title: 'Rusunawa UBBG',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      builder: (context, child) => ColoredBox(
-        color: AppTheme.canvas,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1200),
-            child: SizedBox.expand(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) {
+        final app = child ?? const SizedBox.shrink();
+
+        // HP asli, emulator, dan jendela sempit: tampil apa adanya.
+        final isWideWeb =
+            kIsWeb && MediaQuery.sizeOf(context).width >= 700;
+        if (!_showDeviceFrame || !isWideWeb) {
+          return app;
+        }
+
+        // Chrome lebar: tampilkan di dalam bingkai HP.
+        return ColoredBox(
+          color: AppTheme.canvas,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: FittedBox(
+                child: DeviceFrame(
+                  device: Devices.android.samsungGalaxyS20,
+                  screen: app,
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
