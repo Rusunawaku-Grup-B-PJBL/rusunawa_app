@@ -329,7 +329,9 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.darkOrange.withValues(alpha: 0.12),
+                              color: AppTheme.darkOrange.withValues(
+                                alpha: 0.12,
+                              ),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
@@ -387,7 +389,10 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(8),
@@ -422,7 +427,9 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                          color: const Color(
+                            0xFF0F172A,
+                          ).withValues(alpha: 0.03),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -491,7 +498,9 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                                 onTap: _submitting
                                     ? null
                                     : () {
-                                        setState(() => _conditions[item] = 'baik');
+                                        setState(
+                                          () => _conditions[item] = 'baik',
+                                        );
                                       },
                               ),
                               const SizedBox(width: 4),
@@ -504,7 +513,9 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                                 onTap: _submitting
                                     ? null
                                     : () {
-                                        setState(() => _conditions[item] = 'rusak');
+                                        setState(
+                                          () => _conditions[item] = 'rusak',
+                                        );
                                       },
                               ),
                             ],
@@ -540,7 +551,11 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.edit_note_rounded, size: 20, color: AppTheme.darkOrange),
+                          const Icon(
+                            Icons.edit_note_rounded,
+                            size: 20,
+                            color: AppTheme.darkOrange,
+                          ),
                           const SizedBox(width: 8),
                           const Text(
                             'Catatan',
@@ -553,7 +568,10 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                           if (_hasDamagedItem) ...[
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFEE2E2),
                                 borderRadius: BorderRadius.circular(6),
@@ -579,20 +597,28 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                           hintText: _hasDamagedItem
                               ? 'Wajib diisi jika ada barang rusak'
                               : 'Tambahkan catatan jika ada hal khusus...',
-                          hintStyle: const TextStyle(fontSize: 13, color: AppTheme.placeholder),
+                          hintStyle: const TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.placeholder,
+                          ),
                           filled: true,
                           fillColor: const Color(0xFFF8FAFC),
                           contentPadding: const EdgeInsets.all(12),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFCBD5E1),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFCBD5E1),
+                            ),
                           ),
                         ),
-                        validator: (_) => _hasDamagedItem && _notes.text.trim().isEmpty
+                        validator: (_) =>
+                            _hasDamagedItem && _notes.text.trim().isEmpty
                             ? 'Catatan wajib diisi jika ada barang rusak.'
                             : null,
                       ),
@@ -628,7 +654,11 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.draw_rounded, size: 20, color: AppTheme.darkOrange),
+                              Icon(
+                                Icons.draw_rounded,
+                                size: 20,
+                                color: AppTheme.darkOrange,
+                              ),
                               SizedBox(width: 8),
                               Text(
                                 'Tanda tangan',
@@ -642,14 +672,23 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                           ),
                           if (_signaturePoints.isNotEmpty)
                             InkWell(
-                              onTap: _submitting ? null : () => setState(_signaturePoints.clear),
+                              onTap: _submitting
+                                  ? null
+                                  : () => setState(_signaturePoints.clear),
                               borderRadius: BorderRadius.circular(6),
                               child: const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 4,
+                                ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.refresh_rounded, size: 15, color: Color(0xFFDC2626)),
+                                    Icon(
+                                      Icons.refresh_rounded,
+                                      size: 15,
+                                      color: Color(0xFFDC2626),
+                                    ),
                                     SizedBox(width: 3),
                                     Text(
                                       'Hapus tanda tangan',
@@ -694,14 +733,23 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                                   onPanUpdate: _submitting
                                       ? null
                                       : (details) => setState(
-                                          () => _signaturePoints.add(details.localPosition),
+                                          () => _signaturePoints.add(
+                                            details.localPosition,
+                                          ),
                                         ),
                                   onPanEnd: _submitting
                                       ? null
-                                      : (_) => setState(() => _signaturePoints.add(null)),
+                                      : (_) => setState(
+                                          () => _signaturePoints.add(null),
+                                        ),
                                   child: CustomPaint(
-                                    painter: _SignaturePainter(_signaturePoints),
-                                    child: const SizedBox(height: 180, width: double.infinity),
+                                    painter: _SignaturePainter(
+                                      _signaturePoints,
+                                    ),
+                                    child: const SizedBox(
+                                      height: 180,
+                                      width: double.infinity,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -758,7 +806,11 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.photo_camera_back_outlined, size: 20, color: AppTheme.darkOrange),
+                          Icon(
+                            Icons.photo_camera_back_outlined,
+                            size: 20,
+                            color: AppTheme.darkOrange,
+                          ),
                           SizedBox(width: 8),
                           Text(
                             'Foto Dokumentasi',
@@ -780,14 +832,20 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                             color: const Color(0xFFF8FAFC),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: _photo != null ? AppTheme.darkOrange : const Color(0xFFCBD5E1),
+                              color: _photo != null
+                                  ? AppTheme.darkOrange
+                                  : const Color(0xFFCBD5E1),
                             ),
                           ),
                           child: Row(
                             children: [
                               Icon(
-                                _photo != null ? Icons.image_rounded : Icons.add_photo_alternate_outlined,
-                                color: _photo != null ? AppTheme.darkOrange : AppTheme.secondary,
+                                _photo != null
+                                    ? Icons.image_rounded
+                                    : Icons.add_photo_alternate_outlined,
+                                color: _photo != null
+                                    ? AppTheme.darkOrange
+                                    : AppTheme.secondary,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -795,33 +853,44 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      _photo?.name ?? 'Lampirkan foto (opsional)',
+                                      _photo?.name ??
+                                          'Lampirkan foto (opsional)',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 13,
-                                        fontWeight: _photo != null ? FontWeight.w700 : FontWeight.w500,
-                                        color: _photo != null ? AppTheme.ink : AppTheme.secondary,
+                                        fontWeight: _photo != null
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: _photo != null
+                                            ? AppTheme.ink
+                                            : AppTheme.secondary,
                                       ),
                                     ),
                                     Text(
                                       _photo != null
                                           ? 'Foto berhasil dipilih'
                                           : 'Format JPG, JPEG, atau PNG · Maksimal 4 MB',
-                                      style: const TextStyle(fontSize: 11, color: AppTheme.placeholder),
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppTheme.placeholder,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                               if (_photo != null)
                                 IconButton(
-                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                  ),
                                   onPressed: _submitting
                                       ? null
                                       : () => setState(() {
-                                            _photo = null;
-                                            _photoBytes = null;
-                                          }),
+                                          _photo = null;
+                                          _photoBytes = null;
+                                        }),
                                 ),
                             ],
                           ),
@@ -842,12 +911,19 @@ class _HandoverFormScreenState extends State<HandoverFormScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 18),
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: Color(0xFFDC2626),
+                          size: 18,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             _error!,
-                            style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 13),
+                            style: const TextStyle(
+                              color: Color(0xFFB91C1C),
+                              fontSize: 13,
+                            ),
                           ),
                         ),
                       ],
@@ -943,7 +1019,10 @@ class _SignaturePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFFAFAFA));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFFAFAFA),
+    );
     final paint = Paint()
       ..color = const Color(0xFF0F172A)
       ..strokeWidth = 2.8
@@ -996,7 +1075,11 @@ class _ActiveBookingCard extends StatelessWidget {
             color: AppTheme.softAccent,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(Icons.meeting_room_outlined, color: AppTheme.darkOrange, size: 24),
+          child: const Icon(
+            Icons.meeting_room_outlined,
+            color: AppTheme.darkOrange,
+            size: 24,
+          ),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -1015,7 +1098,10 @@ class _ActiveBookingCard extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: booking.checkinDone
                           ? const Color(0xFFECFDF5)
@@ -1036,7 +1122,10 @@ class _ActiveBookingCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     formatTanggal(booking.startDate),
-                    style: const TextStyle(fontSize: 11.5, color: AppTheme.secondary),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppTheme.secondary,
+                    ),
                   ),
                 ],
               ),
@@ -1081,8 +1170,12 @@ class _HandoverCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
-            handover.type == 'checkin' ? Icons.login_rounded : Icons.logout_rounded,
-            color: handover.type == 'checkin' ? const Color(0xFF2563EB) : AppTheme.darkOrange,
+            handover.type == 'checkin'
+                ? Icons.login_rounded
+                : Icons.logout_rounded,
+            color: handover.type == 'checkin'
+                ? const Color(0xFF2563EB)
+                : AppTheme.darkOrange,
             size: 20,
           ),
         ),
@@ -1114,7 +1207,10 @@ class _HandoverCard extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2.5,
+                    ),
                     decoration: BoxDecoration(
                       color: item.condition == 'baik'
                           ? const Color(0xFFECFDF5)

@@ -56,7 +56,7 @@ class BookingRecord {
       occupants: _asInt(json['occupants']),
       paymentStatusLabel:
           json['payment_status_label'] as String? ?? 'Menunggu verifikasi',
-          status: json['status'] as String? ?? '',
+      status: json['status'] as String? ?? '',
       statusLabel: json['status_label'] as String? ?? 'Aktif',
       checkinDone: json['checkin_done'] == true,
       checkoutDone: json['checkout_done'] == true,

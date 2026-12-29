@@ -4,6 +4,7 @@ import '../../../core/network/api_exception.dart';
 import '../../housing/utils/formatters.dart';
 import '../models/booking_record.dart';
 import '../resident_repository.dart';
+import '../widgets/cancel_booking_dialog.dart';
 
 class BookingHistoryScreen extends StatefulWidget {
   const BookingHistoryScreen({super.key, required this.repository});
@@ -32,23 +33,7 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
   }
 
   Future<void> _cancel(BookingRecord booking) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Batalkan booking?'),
-        content: Text('Booking ${booking.roomName} akan dibatalkan.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Tidak'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Ya, batalkan'),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await showCancelBookingDialog(context, booking);
     if (confirmed != true || !mounted) return;
 
     final messenger = ScaffoldMessenger.of(context);

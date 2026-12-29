@@ -104,7 +104,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4.5,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.softAccent,
                     borderRadius: BorderRadius.circular(20),
@@ -114,13 +117,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        user.role == 'admin' ? Icons.security_rounded : Icons.school_rounded,
+                        user.role == 'admin'
+                            ? Icons.security_rounded
+                            : Icons.school_rounded,
                         size: 14,
                         color: AppTheme.darkOrange,
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        user.role == 'admin' ? 'Administrator' : 'Penghuni Rusunawa',
+                        user.role == 'admin'
+                            ? 'Administrator'
+                            : 'Penghuni Rusunawa',
                         style: const TextStyle(
                           color: AppTheme.darkOrange,
                           fontSize: 12,
@@ -198,12 +205,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 18),
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: Color(0xFFDC2626),
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _error!,
-                      style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 13),
+                      style: const TextStyle(
+                        color: Color(0xFFB91C1C),
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ],
@@ -219,7 +233,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             onPressed: _signingOut ? null : _signOut,
             icon: const Icon(Icons.logout_rounded),
-            label: Text(_signingOut ? 'Memproses keluar...' : 'Keluar dari Akun'),
+            label: Text(
+              _signingOut ? 'Memproses keluar...' : 'Keluar dari Akun',
+            ),
           ),
         ],
       ),
