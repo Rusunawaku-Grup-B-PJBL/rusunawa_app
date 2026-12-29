@@ -5,6 +5,7 @@ import '../../../core/network/api_exception.dart';
 import '../models/booking_record.dart';
 import '../resident_repository.dart';
 import '../widgets/booking_card.dart';
+import '../widgets/booking_load_error.dart';
 import '../widgets/cancel_booking_dialog.dart';
 
 class BookingHistoryScreen extends StatefulWidget {
@@ -56,7 +57,7 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
       future: _bookings,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _BookingLoadError(
+          return BookingLoadError(
             message: snapshot.error is ApiException
                 ? (snapshot.error! as ApiException).message
                 : 'Riwayat booking belum dapat dimuat.',
@@ -89,28 +90,6 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
                 ),
         );
       },
-    ),
-  );
-}
-
-class _BookingLoadError extends StatelessWidget {
-  const _BookingLoadError({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: onRetry, child: const Text('Coba lagi')),
-        ],
-      ),
     ),
   );
 }
