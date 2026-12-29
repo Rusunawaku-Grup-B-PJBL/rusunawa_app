@@ -12,6 +12,8 @@ abstract interface class ResidentRepository implements HousingRepository {
 
   Future<List<BookingRecord>> fetchMyBookings();
 
+  Future<BookingRecord> cancelBooking(int bookingId);
+
   Future<List<BookingRecord>> fetchAdminBookings();
 
   Future<BookingRecord> updateBookingPayment({

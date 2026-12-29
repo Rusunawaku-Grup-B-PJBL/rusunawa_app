@@ -14,6 +14,7 @@ class BookingRecord {
     required this.checkoutDone,
     required this.createdAt,
     this.paymentStatus = 'menunggu',
+    this.status = '',
     this.paymentProofUrl,
     this.userName,
     this.userNim,
@@ -33,6 +34,7 @@ class BookingRecord {
   final bool checkoutDone;
   final DateTime? createdAt;
   final String paymentStatus;
+  final String status;
   final String? paymentProofUrl;
   final String? userName;
   final String? userNim;
@@ -54,6 +56,7 @@ class BookingRecord {
       occupants: _asInt(json['occupants']),
       paymentStatusLabel:
           json['payment_status_label'] as String? ?? 'Menunggu verifikasi',
+          status: json['status'] as String? ?? '',
       statusLabel: json['status_label'] as String? ?? 'Aktif',
       checkinDone: json['checkin_done'] == true,
       checkoutDone: json['checkout_done'] == true,
