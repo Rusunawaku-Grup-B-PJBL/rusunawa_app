@@ -31,6 +31,38 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
     await request;
   }
 
+  Future<void> _cancel(BookingRecord booking) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Batalkan booking?'),
+        content: Text('Booking ${booking.roomName} akan dibatalkan.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Tidak'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Ya, batalkan'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await widget.repository.cancelBooking(booking.id);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Booking berhasil dibatalkan.')),
+      );
+      if (mounted) await _refresh();
+    } on ApiException catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Riwayat booking')),
@@ -64,8 +96,10 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
                   padding: const EdgeInsets.all(18),
                   itemCount: bookings.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) =>
-                      _BookingCard(booking: bookings[index]),
+                  itemBuilder: (context, index) => _BookingCard(
+                    booking: bookings[index],
+                    onCancel: () => _cancel(bookings[index]),
+                  ),
                 ),
         );
       },
@@ -74,9 +108,10 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.booking});
+  const _BookingCard({required this.booking, required this.onCancel});
 
   final BookingRecord booking;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -118,6 +153,16 @@ class _BookingCard extends StatelessWidget {
             '${booking.checkinDone ? 'Check-in selesai' : 'Belum check-in'} · ${booking.checkoutDone ? 'Check-out selesai' : 'Belum check-out'}',
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          if (booking.status == 'aktif' &&
+              booking.paymentStatus != 'terverifikasi' &&
+              !booking.checkinDone)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: onCancel,
+                child: const Text('Batalkan'),
+              ),
+            ),
         ],
       ),
     ),
