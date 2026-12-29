@@ -415,6 +415,9 @@ BookingRecord _booking({String paymentStatus = 'menunggu'}) => BookingRecord(
 );
 
 class FakeHousingRepository implements ResidentRepository {
+    @override
+  Future<BookingRecord> cancelBooking(int bookingId) async =>
+      throw UnimplementedError();
   static final room = Room(
     id: 1,
     code: 'A-101',
