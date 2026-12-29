@@ -161,6 +161,14 @@ class ApiClient implements AuthRepository, ResidentRepository {
     _bookingRecordFromJson,
   );
 
+    @override
+  Future<BookingRecord> cancelBooking(int bookingId) async {
+    final response = await _request('PATCH', '/bookings/$bookingId/cancel');
+    return _bookingRecordFromJson(
+      _requiredDataMap(response, 'Data booking dari server tidak valid.'),
+    );
+  }
+
   @override
   Future<List<BookingRecord>> fetchAdminBookings() async => _listFromResponse(
     await _request('GET', '/admin/bookings'),
